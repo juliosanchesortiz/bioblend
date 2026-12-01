@@ -2760,8 +2760,9 @@ var CINEMA = (function () {
       else s = 'A produção de hoje está abaixo do esperado. O kit segue acompanhando. Dosador: ' + chip.toLowerCase() + '.';
     } else if (L.estoqueBaixo(d)) s = 'O estoque de gás está baixo porque a família usou gás. A produção está normal. Dosador: ' + chip.toLowerCase() + '.';
     if (s) ms.push({ t: d.agora, txt: s, est: e, dosador: true, contatos: e === 'vermelho', ev: 'estado' });
+    var pausa = d.dosagem_pausada && d.eventos.filter(function (ev) { return ev.tipo === 'pausa_manual'; }).pop(); // ao retomar, o aviso sai daqui e continua no Histórico
+    if (pausa) ms.push({ t: pausa.t, txt: 'Dosagem pausada por você. O kit segue medindo e avisando.', est: 'amarelo', dosador: true, ev: pausa.t });
     d.eventos.forEach(function (ev) {
-      if (ev.tipo === 'pausa_manual') ms.push({ t: ev.t, txt: 'Dosagem pausada por você. O kit segue medindo e avisando.', est: 'amarelo', dosador: true, ev: ev.t });
       if (ev.tipo === 'historico_enviado') ms.push({ t: ev.t, txt: 'Histórico enviado a ' + ev.prestador + ' com a sua autorização.', est: 'verde', ev: ev.t });
     });
     ms.sort(function (x, y) { return L.ms(x.t) - L.ms(y.t); });
